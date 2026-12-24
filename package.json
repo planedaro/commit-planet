@@ -1,0 +1,19 @@
+{
+  "name": "commit-planet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns a GitHub contribution year into a furry cat planet for the profile README.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "The Planedaro Authors",
+  "homepage": "https://github.com/planedaro/commit-planet",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sample": "node sample.mjs",
+    "draw": "python render/draw.py --data data/planet.json --out out/layers",
+    "svg": "python render/svg.py --data data/planet.json --layers out/layers --out out/planet.svg",
+    "test": "node --test && python -m unittest discover -s test -p \"test_*.py\""
+  }
+}

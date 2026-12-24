@@ -1,0 +1,122 @@
+{
+  "cat": {
+    "midnight": {
+      "fur": "#333942",
+      "fur_light": "#5a636f",
+      "fur_far": "#474f5a",
+      "crack": "#0f1216",
+      "muzzle": "#aab3bd",
+      "ear": "#343a42",
+      "ear_fur": "#4b525c",
+      "ear_inner": "#b07a80",
+      "ear_deep": "#2a1f24",
+      "ear_inner_fur": "#b98a90",
+      "ear_tuft": "#aeb6bf",
+      "lid": "#4a515b",
+      "lid_fur": "#3c434c",
+      "tail": "#3a414a",
+      "tail_fur": "#3a424c",
+      "tail_stripe": "#7a8592",
+      "tail_tip": "#cfd6dd"
+    },
+    "ginger": {
+      "fur": "#8b4d24",
+      "fur_light": "#e9823d",
+      "fur_far": "#bd6931",
+      "crack": "#0f1216",
+      "muzzle": "#ecd4b8",
+      "ear": "#8b4d24",
+      "ear_fur": "#c16b32",
+      "ear_inner": "#b07a80",
+      "ear_deep": "#2a1f24",
+      "ear_inner_fur": "#b98a90",
+      "ear_tuft": "#efd6ba",
+      "lid": "#bf6a32",
+      "lid_fur": "#a05929",
+      "tail": "#9b5628",
+      "tail_fur": "#a05929",
+      "tail_stripe": "#b6a48e",
+      "tail_tip": "#ffe5c7"
+    },
+    "cream": {
+      "fur": "#9b9287",
+      "fur_light": "#fff1de",
+      "fur_far": "#d4c8b8",
+      "crack": "#0f1216",
+      "muzzle": "#f6f0e9",
+      "ear": "#9b9287",
+      "ear_fur": "#d8ccbc",
+      "ear_inner": "#b07a80",
+      "ear_deep": "#2a1f24",
+      "ear_inner_fur": "#b98a90",
+      "ear_tuft": "#f8f3ec",
+      "lid": "#d6caba",
+      "lid_fur": "#b3a99b",
+      "tail": "#aea497",
+      "tail_fur": "#b3a99b",
+      "tail_stripe": "#bebab4",
+      "tail_tip": "#fff9f2"
+    }
+  },
+  "collar": {
+    "green": {
+      "levels": ["#20312b", "#0f5a31", "#12853f", "#2fb950", "#56e86f"],
+      "rings": ["#6df2a8", "#3fdc80", "#2fae63"],
+      "cube": "#3fd46a",
+      "sleep": "#5ff0b4",
+      "snore": "#7fe7b8",
+      "wing": "#6fdcb0",
+      "air": ["#3df5a5", "#2bd3c0"],
+      "halo": "#d9fff0",
+      "rim": [0.4, 1.0, 0.75],
+      "under": [0.2, 0.8, 0.5]
+    },
+    "blue": {
+      "levels": ["#202931", "#0f375a", "#124f85", "#2f79b9", "#56a4e8"],
+      "rings": ["#6db4f2", "#3f93dc", "#2f73ae"],
+      "cube": "#3f8ed4",
+      "sleep": "#5facf0",
+      "snore": "#7fb6e7",
+      "wing": "#6fa9dc",
+      "air": ["#3d9ff5", "#2b85d3"],
+      "halo": "#d9edff",
+      "rim": [0.4, 0.75, 1.0],
+      "under": [0.2, 0.5, 0.8]
+    },
+    "purple": {
+      "levels": ["#282031", "#320f5a", "#481285", "#6f2fb9", "#9a56e8"],
+      "rings": ["#ab6df2", "#883fdc", "#6a2fae"],
+      "cube": "#853fd4",
+      "sleep": "#a35ff0",
+      "snore": "#b07fe7",
+      "wing": "#a26fdc",
+      "air": ["#933df5", "#792bd3"],
+      "halo": "#ebd9ff",
+      "rim": [0.72, 0.5, 1.0],
+      "under": [0.5, 0.3, 0.8]
+    }
+  },
+  "eyes": {
+    "mint": {
+      "iris": "#1fae92",
+      "bright": "#a9ffe0",
+      "fibre": "#eafff7",
+      "rim": "#0b5a50",
+      "depth": "#0d4b48"
+    },
+    "blue": {
+      "iris": "#1f6bae",
+      "bright": "#a9d7ff",
+      "fibre": "#eaf5ff",
+      "rim": "#0b355a",
+      "depth": "#0d2e4b"
+    },
+    "amber": {
+      "iris": "#ae8a1f",
+      "bright": "#ffeaa9",
+      "fibre": "#fffaea",
+      "rim": "#5a460b",
+      "depth": "#4b3c0d"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# People write planedaro/commit-planet@v1. After every release this moves the tag v1 to it.
+name: Release
+
+on:
+  release:
+    types: [released]
+
+permissions:
+  contents: write
+
+jobs:
+  major-tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Move the major tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a version like v1.2.3"; exit 1; }
+          git tag --force "${TAG%%.*}"
+          git push --force origin "refs/tags/${TAG%%.*}"

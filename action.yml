@@ -1,0 +1,153 @@
+name: Commit Planet
+description: Turns your GitHub contributions into a furry cat planet for your profile README. Drawn in Blender, refreshed every night.
+author: The Planedaro Authors
+branding:
+  icon: globe
+  color: green
+
+inputs:
+  cat:
+    description: "Colour of the cat: midnight, ginger or cream"
+    default: midnight
+  collar:
+    description: "Colour of the contribution collar and the rings: green, blue or purple"
+    default: green
+  eyes:
+    description: "Colour of the eyes: mint, blue or amber"
+    default: mint
+  tail:
+    description: "Whether the cat has a tail: true or false"
+    default: "true"
+  language:
+    description: "Language of the caption and the text for screen readers: en or tr"
+    default: en
+  caption:
+    description: "Whether to write the numbers under the picture: true or false"
+    default: "true"
+  link:
+    description: Where a click on the picture leads
+    default: https://github.com/planedaro/commit-planet
+  user:
+    description: Whose contributions to draw
+    default: ${{ github.repository_owner }}
+  readme:
+    description: The README to write the picture into
+    default: README.md
+  data-file:
+    description: Where to keep the numbers behind the picture
+    default: commit-planet.json
+  image-branch:
+    description: Branch that holds the picture and nothing else. It is replaced on every run
+    default: planet
+  publish:
+    description: "true saves the picture and the README; false only draws, and the output image says where the picture is"
+    default: "true"
+  github-token:
+    description: Token that reads the contributions and pushes the picture. The built-in one is enough
+    default: ${{ github.token }}
+
+outputs:
+  image:
+    description: Path of the finished planet.svg on the runner
+    value: ${{ steps.paths.outputs.work }}/planet.svg
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        package-manager-cache: false
+
+    - name: Check the settings
+      id: settings
+      shell: bash
+      env:
+        PLANET_USER: ${{ inputs.user }}
+        PLANET_CAT: ${{ inputs.cat }}
+        PLANET_COLLAR: ${{ inputs.collar }}
+        PLANET_EYES: ${{ inputs.eyes }}
+        PLANET_TAIL: ${{ inputs.tail }}
+        PLANET_LANGUAGE: ${{ inputs.language }}
+        PLANET_CAPTION: ${{ inputs.caption }}
+        PLANET_LINK: ${{ inputs.link }}
+        PLANET_README: ${{ inputs.readme }}
+        PLANET_DATA_FILE: ${{ inputs.data-file }}
+        PLANET_IMAGE_BRANCH: ${{ inputs.image-branch }}
+        PLANET_PUBLISH: ${{ inputs.publish }}
+      run: node "$GITHUB_ACTION_PATH/src/settings.mjs"
+
+    - name: Check the repository
+      shell: bash
+      env:
+        README: ${{ steps.settings.outputs.readme }}
+        DATA_FILE: ${{ steps.settings.outputs.data-file }}
+        IMAGE_BRANCH: ${{ steps.settings.outputs.image-branch }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        PUBLISH: ${{ steps.settings.outputs.publish }}
+      run: node "$GITHUB_ACTION_PATH/src/check-repo.mjs"
+
+    - name: Make a work folder
+      id: paths
+      shell: bash
+      run: echo "work=$(mktemp -d "$RUNNER_TEMP/commit-planet-XXXXXX")" >> "$GITHUB_OUTPUT"
+
+    - name: Read the contributions
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        LOGIN: ${{ steps.settings.outputs.user }}
+        DATA: ${{ steps.paths.outputs.work }}/planet.json
+      run: node "$GITHUB_ACTION_PATH/fetch.mjs" "$LOGIN" --out "$DATA"
+
+    - uses: actions/setup-python@v7
+      id: python
+      with:
+        python-version: "3.13"
+        update-environment: false
+
+    - name: Install Blender
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        WORK: ${{ steps.paths.outputs.work }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/install.sh"
+
+    - name: Draw the planet
+      shell: bash
+      env:
+        WORK: ${{ steps.paths.outputs.work }}
+        DATA: ${{ steps.paths.outputs.work }}/planet.json
+        CAT: ${{ steps.settings.outputs.cat }}
+        COLLAR: ${{ steps.settings.outputs.collar }}
+        EYES: ${{ steps.settings.outputs.eyes }}
+        TAIL: ${{ steps.settings.outputs.tail }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/draw.sh"
+
+    - name: Publish the picture
+      if: steps.settings.outputs.publish == 'true'
+      shell: bash
+      env:
+        WORK: ${{ steps.paths.outputs.work }}
+        IMAGE_BRANCH: ${{ steps.settings.outputs.image-branch }}
+        TOKEN: ${{ inputs.github-token }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/publish.sh"
+
+    - name: Update the README
+      if: steps.settings.outputs.publish == 'true'
+      shell: bash
+      env:
+        WORK: ${{ steps.paths.outputs.work }}
+        README: ${{ steps.settings.outputs.readme }}
+        DATA_FILE: ${{ steps.settings.outputs.data-file }}
+        IMAGES: https://raw.githubusercontent.com/${{ github.repository }}/${{ steps.settings.outputs.image-branch }}
+        LINK: ${{ steps.settings.outputs.link }}
+        TEXT_LANGUAGE: ${{ steps.settings.outputs.language }}
+        CAPTION: ${{ steps.settings.outputs.caption }}
+      run: |
+        cd "$GITHUB_WORKSPACE"
+        mkdir -p "$(dirname "$DATA_FILE")"
+        cp "$WORK/planet.json" "$DATA_FILE"
+        node "$GITHUB_ACTION_PATH/readme.mjs" --readme "$README" --data "$DATA_FILE" --image "$WORK/planet.svg" \
+          --images "$IMAGES" --link "$LINK" --language "$TEXT_LANGUAGE" --caption "$CAPTION"
+        bash "$GITHUB_ACTION_PATH/scripts/commit.sh"

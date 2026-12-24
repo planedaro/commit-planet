@@ -1,0 +1,22 @@
+# Copy this file to .github/workflows/commit-planet.yml in your profile repository.
+name: Commit planet
+
+on:
+  schedule:
+    - cron: "40 3 * * *" # every night, in UTC. Pick a minute of your own: GitHub is less busy off the hour
+  workflow_dispatch: # the "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # to save the picture and the README
+
+jobs:
+  planet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: planedaro/commit-planet@v1
+        with:
+          cat: midnight # midnight, ginger or cream
+          collar: green # green, blue or purple
+          eyes: mint # mint, blue or amber

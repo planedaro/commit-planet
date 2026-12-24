@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: npm test
+      - run: pipx run ruff==0.17.8 check
+      - run: pipx run ruff==0.17.8 format --check
+      - run: shellcheck scripts/*.sh
+
+  # One small picture per cat, to look at in a pull request
+  looks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { cat: midnight, collar: green, eyes: mint, tail: "true" }
+          - { cat: ginger, collar: blue, eyes: amber, tail: "true" }
+          - { cat: cream, collar: purple, eyes: blue, tail: "false" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: npm run sample
+      - run: >-
+          npm run draw -- --scale 1 --samples 24 --quality 0.6
+          --cat ${{ matrix.cat }} --collar ${{ matrix.collar }} --eyes ${{ matrix.eyes }} --tail ${{ matrix.tail }}
+      - run: npm run svg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: planet-${{ matrix.cat }}
+          path: out/planet.svg
+
+  # The Action itself, from the first step to the last, for GitHub's own demo account. Nothing is pushed.
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        id: planet
+        with:
+          user: octocat
+          cat: ginger
+          publish: false
+      - run: test "$(head -c 4 "$IMAGE")" = "<svg"
+        env:
+          IMAGE: ${{ steps.planet.outputs.image }}
