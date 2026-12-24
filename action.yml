@@ -43,7 +43,7 @@ inputs:
     description: "true saves the picture and the README; false only draws, and the output image says where the picture is"
     default: "true"
   github-token:
-    description: Token that reads the contributions and pushes the picture. The built-in one is enough
+    description: Token that reads the contributions, and nothing else. The built-in one is enough
     default: ${{ github.token }}
 
 outputs:
@@ -130,7 +130,7 @@ runs:
       env:
         WORK: ${{ steps.paths.outputs.work }}
         IMAGE_BRANCH: ${{ steps.settings.outputs.image-branch }}
-        TOKEN: ${{ inputs.github-token }}
+        TOKEN: ${{ github.token }}
       run: bash "$GITHUB_ACTION_PATH/scripts/publish.sh"
 
     - name: Update the README

@@ -76,7 +76,7 @@ Everything is optional and goes under `with:`.
 | `data-file` | where the numbers behind the picture are kept | `commit-planet.json` |
 | `image-branch` | a branch for the picture alone, replaced on every run | `planet` |
 | `publish` | `false` only draws. The output `image` holds the path of the picture, and nothing is pushed | `true` |
-| `github-token` | a token of your own, if the built-in one is not enough | the built-in token |
+| `github-token` | the token that reads the contributions. It is used for nothing else | the built-in token |
 
 ## Good to know
 
