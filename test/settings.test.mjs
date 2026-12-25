@@ -82,6 +82,6 @@ test('every language says everything', () => {
 
 test('the caption can be left out, and nothing in a link can break out of the HTML', () => {
   const block = renderBlock(planet([[1, 1]]), { image: 'i', version: '1', link: 'https://x/?a="><script>&b', caption: false });
-  assert.doesNotMatch(block, /<sub>|<script>/);
+  assert.doesNotMatch(block, /<sub|<script/i);
   assert.match(block, /href="https:\/\/x\/\?a=&quot;&gt;&lt;script&gt;&amp;b"/);
 });
