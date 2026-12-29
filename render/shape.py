@@ -301,14 +301,20 @@ def orbit_path(R, tx, tz, ang, D, half=42):
         R *= 0.997
 
 
-def recent_days(planet):
-    """The last 53 weeks across the year's end: (weekday, weeks back, level, today?)."""
-    out = []
+def calendar(planet):
+    """Every known day of every year: {date: [count, level]}."""
     days = {}
     for y in planet["years"]:
         s = np.datetime64(f"{y['year']}-01-01")
         for i, d in enumerate(y["days"]):
             days[s + np.timedelta64(i, "D")] = d
+    return days
+
+
+def recent_days(planet):
+    """The last 53 weeks across the year's end: (weekday, weeks back, level, today?)."""
+    out = []
+    days = calendar(planet)
     today = np.datetime64(planet["today"][:10])
     dow = lambda d: (int((d - np.datetime64("1970-01-04")).astype(int))) % 7
     for wb in range(WEEKS - 1, -1, -1):
@@ -316,3 +322,10 @@ def recent_days(planet):
             b = wb * 7 + dow(today) - wd  # below zero: the rest of this week, still empty
             out.append((wd, wb, days.get(today - np.timedelta64(b, "D"), [0, 0])[1] if b >= 0 else 0, b == 0))
     return out
+
+
+def active_days(planet):
+    """The days with a contribution in those same 53 weeks, oldest first: [(date, [count, level])]."""
+    today = np.datetime64(planet["today"][:10])
+    first = today - np.timedelta64((WEEKS - 1) * 7 + int((today - np.datetime64("1970-01-04")).astype(int)) % 7, "D")
+    return [(day, d) for day, d in sorted(calendar(planet).items()) if first <= day <= today and d[0] > 0]

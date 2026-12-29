@@ -10,15 +10,19 @@ import { dirname } from 'node:path';
 import { isMain, run } from './src/cli.mjs';
 import { buildPlanet, parseCalendar } from './src/data.mjs';
 
-const QUERY = `query($login:String!,$from:DateTime!,$to:DateTime!){
+const QUERY = `query($login:String!,$from:DateTime!,$to:DateTime!,$yearAgo:DateTime!,$newest:Boolean!){
   user(login:$login){
     createdAt
     contributionsCollection(from:$from,to:$to){
       contributionCalendar{ totalContributions weeks{ contributionDays{ date contributionCount contributionLevel } } }
-      commitContributionsByRepository(maxRepositories:3){ repository{ nameWithOwner isPrivate } contributions{ totalCount } }
+      commitContributionsByRepository(maxRepositories:3){ ...repo }
+    }
+    recent: contributionsCollection(from:$yearAgo,to:$to) @include(if:$newest){
+      commitContributionsByRepository(maxRepositories:3){ ...repo }
     }
   }
-}`;
+}
+fragment repo on CommitContributionsByRepository{ repository{ nameWithOwner isPrivate } contributions{ totalCount } }`;
 
 export async function graphql(token, variables, fetchImpl = fetch) {
   const res = await fetchImpl(process.env.GITHUB_GRAPHQL_URL || 'https://api.github.com/graphql', {
@@ -38,19 +42,21 @@ export async function graphql(token, variables, fetchImpl = fetch) {
 /** Fetches the current year and up to `years - 1` earlier ones (never before the account existed). */
 export async function fetchPlanet({ login, token, years = 4, now = new Date(), fetchImpl = fetch }) {
   const thisYear = now.getUTCFullYear();
+  // the satellites are the top repositories of the last 12 months, so they stay in the sky on 1 January
+  const yearAgo = new Date(now.getTime() - 365 * 864e5).toISOString();
   const out = [];
   let repos = [];
   let firstYear = thisYear - years + 1;
   for (let y = thisYear; y >= firstYear; y--) {
     const from = new Date(Date.UTC(y, 0, 1)).toISOString();
     const to = y === thisYear ? now.toISOString() : new Date(Date.UTC(y, 11, 31, 23, 59, 59)).toISOString();
-    const user = await graphql(token, { login, from, to }, fetchImpl);
+    const user = await graphql(token, { login, from, to, yearAgo, newest: y === thisYear }, fetchImpl);
     firstYear = Math.max(firstYear, new Date(user.createdAt).getUTCFullYear());
     const cc = user.contributionsCollection;
     const year = parseCalendar(cc.contributionCalendar, y);
     if (year.days.length) out.push(year);
     if (y === thisYear) {
-      repos = cc.commitContributionsByRepository.map((r) => ({
+      repos = (user.recent ?? cc).commitContributionsByRepository.map((r) => ({
         name: r.repository.nameWithOwner,
         private: r.repository.isPrivate,
         count: r.contributions.totalCount,

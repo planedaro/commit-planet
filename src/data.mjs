@@ -35,7 +35,38 @@ export function parseCalendar(calendar, year) {
   return { year, total, days };
 }
 
-/** Numbers the planet and the README caption use, for one year. */
+const DAY = 864e5;
+const WEEKS = 53; // the same window as the collar, see WEEKS in render/shape.py
+
+/** Every day from the first known one up to today, across the ends of the years. Unknown days count as empty. */
+function everyDay(years, today) {
+  const known = new Map();
+  for (const y of years) y.days.forEach((day, i) => known.set(Date.UTC(y.year, 0, 1) + i * DAY, day));
+  const days = [];
+  for (let t = Math.min(...known.keys()); t <= Date.parse(today); t += DAY) days.push(known.get(t) ?? [0, 0]);
+  return days;
+}
+
+/**
+ * The planet has no new year: streaks, butterflies, fireflies and sleep run on through 1 January, and `recent` counts
+ * the 53 weeks of the collar. `total` and `activeDays` are the calendar year alone.
+ */
+function planetStats(years, today) {
+  const days = everyDay(years, today);
+  const recent = yearStats(days.slice(-((WEEKS - 1) * 7 + new Date(today).getUTCDay() + 1)));
+  const { total, activeDays } = yearStats(years.at(-1).days);
+  const { currentStreak } = yearStats(days); // may be longer than the window
+  return {
+    ...recent,
+    total,
+    activeDays,
+    currentStreak,
+    longestStreak: Math.max(recent.longestStreak, currentStreak),
+    recent: { total: recent.total, activeDays: recent.activeDays },
+  };
+}
+
+/** Counts a run of days, oldest first; the last one is today. */
 export function yearStats(days) {
   let active = 0, longest = 0, run = 0, streaks5 = 0;
   for (const [c] of days) {
@@ -67,7 +98,7 @@ export function buildPlanet({ login, now, years, repos = [] }) {
     user: login,
     generatedAt: now.toISOString(),
     today,
-    stats: yearStats(current.days),
+    stats: planetStats(sorted, today),
     // private repository names never leave the API response
     repos: repos.slice(0, 3).map((r) => ({ name: r.private ? null : r.name, count: r.count })),
     years: sorted.map((y) => ({ year: y.year, total: y.total, days: y.days })),
@@ -77,7 +108,7 @@ export function buildPlanet({ login, now, years, repos = [] }) {
 /** The words of one language, filled with this planet's numbers. */
 function words(planet, language) {
   const text = TEXT[language];
-  const facts = { ...planet.stats, year: planet.years.at(-1).year };
+  const facts = { ...planet.stats, ...planet.stats.recent, year: planet.years.at(-1).year };
   return { text, facts, number: (n) => n.toLocaleString(text.locale) };
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "commit-planet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Turns a GitHub contribution year into a furry cat planet for the profile README.",
   "type": "module",
