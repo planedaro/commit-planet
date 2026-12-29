@@ -6,6 +6,8 @@
 
 Your GitHub contributions as a furry cat planet, on your profile, redrawn every night.
 
+**[Meet your cat](https://planedaro.github.io/commit-planet/)**: type your user name, pick the colours and copy the finished file.
+
 </div>
 
 ## Set it up

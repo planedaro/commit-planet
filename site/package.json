@@ -1,0 +1,27 @@
+{
+  "name": "commit-planet-site",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "The Planedaro Authors",
+  "scripts": {
+    "check": "tsc && prettier --check .",
+    "format": "prettier --write .",
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 120
+  },
+  "dependencies": {
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.0.0",
+    "typescript": "^7.1.2"
+  }
+}
