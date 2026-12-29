@@ -19,6 +19,7 @@ from shape import (
     TAU,
     TODAY_LON,
     WEEKS,
+    active_days,
     box_r,
     headify,
     lin,
@@ -462,11 +463,9 @@ def make_tail(rng, n):
 
 
 def make_tree(rng, planet):
-    """A leafy twig for every active day of the year, so a quiet year is a sapling and a busy one a full crown.
+    """A leafy twig for every active day of the last 53 weeks, so a quiet year is a sapling and a busy one a full crown.
     Returns the foot of the trunk and the height."""
-    y = planet["years"][-1]
-    start = np.datetime64(f"{y['year']}-01-01")
-    act = [(i, d) for i, d in enumerate(y["days"]) if d[0] > 0]
+    act = active_days(planet)
     n = len(act)
     size = 0.68 + 0.32 * min(1, (n / 150) ** 0.6)
     bark = material("bark", "#8a6142", rough=0.85, bump=1.0, bump_scale=22)
@@ -510,12 +509,12 @@ def make_tree(rng, planet):
             8,
         )
     months = {}
-    for i, d in act:
-        months.setdefault(int(str(start + np.timedelta64(i, "D"))[5:7]), []).append(d)
+    for day, d in act:
+        months.setdefault(str(day)[:7], []).append(d)
     # quiet years still get a crown shape: twigs are shared out over at least five branches
     twigs = [d for m in sorted(months) for d in months[m]]
     nb = max(5, min(12, len(months) + 3))
-    twigs += [[0, 0]] * (nb - len(twigs))  # and in January every branch still has its buds
+    twigs += [[0, 0]] * (nb - len(twigs))  # and on a new account every branch still has its buds
     per = [twigs[k::nb] for k in range(nb)]
     L = [[] for _ in range(5)]
     big = max(1, max(len(p) for p in per))

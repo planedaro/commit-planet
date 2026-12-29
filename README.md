@@ -50,10 +50,10 @@ You need a profile repository: a public repository with the same name as your us
 ## What you see
 
 - **The collar** is your contribution graph of the last 53 weeks: one cube per day, taller and brighter on busy days, in GitHub's own levels. Today is the white cube at the front.
-- **The tree** grows a leafy twig for every active day of this year. In January it is a sapling with a few buds.
-- **Butterflies**: one for every streak of five or more days this year, up to eight.
+- **The tree** grows a leafy twig for every active day of the same 53 weeks. A new account starts with a sapling and a few buds.
+- **Butterflies**: one for every streak of five or more days in those weeks, up to eight.
 - **Fireflies**: the more you contributed in the last seven days, the more of them.
-- **Satellites**: one for each of your top three repositories this year.
+- **Satellites**: one for each of your top three repositories of the last 12 months.
 - **Sleep**: after three full days without a contribution the cat closes its eyes and snores. Your next commit wakes it.
 
 ## Make it yours
