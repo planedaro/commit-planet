@@ -8,7 +8,7 @@
   "author": "The Planedaro Authors",
   "homepage": "https://github.com/planedaro/commit-planet",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "scripts": {
     "sample": "node sample.mjs",

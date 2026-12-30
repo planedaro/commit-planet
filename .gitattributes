@@ -2,3 +2,8 @@
 *.svg binary
 *.png binary
 *.webp binary
+*.jpg binary
+*.glb binary
+*.woff2 binary
+# the page is not part of the Action, so people who use the Action do not download it
+site export-ignore
