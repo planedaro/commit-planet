@@ -39,7 +39,7 @@ h1{position:absolute;top:max(64px,8svh);left:var(--pad);right:var(--pad);display
 .facts,.about,.scene{pointer-events:none;text-wrap:pretty}
 .facts,.about{bottom:calc(var(--low) + 112px);max-width:25ch}
 .facts{max-width:21ch;left:var(--pad);font-size:clamp(20px,1.75vw,30px);line-height:1.22;font-weight:500}
-.facts b{font-weight:700}
+.facts b{font-weight:700}.stage:has(#error:not(:empty)) .facts{visibility:hidden}
 .about{right:var(--pad);display:grid;gap:10px;line-height:1.35}.about .small{font-size:15px}.about a{pointer-events:auto}
 noscript p{padding:40px;color:var(--cream)}
 .dock{bottom:var(--low);left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 2*var(--pad));display:flex;align-items:center;gap:12px 28px;background:var(--ink);color:var(--cream);padding:12px;border-radius:26px}
@@ -100,6 +100,7 @@ footer{background:var(--ink);color:var(--cream);display:flex;flex-wrap:wrap;gap:
 
 @media(max-width:1180px){.dock{gap:14px;padding:10px}.looks{gap:14px}.field input{width:6.5em}.sw{margin:0 -4px}.sw label{width:34px}.field button,.go{padding:0 14px}}
 @media(max-width:940px){.dock{flex-wrap:wrap;justify-content:center}}
+@media(min-width:761px) and (max-width:940px) and (min-aspect-ratio:1/1){.dock .go,.about p:not(.source){display:none}.facts,.about{max-width:17ch}.about .small{max-width:19ch}}
 @media(max-aspect-ratio:1/1),(max-width:760px){
   body{font-size:17px}
   h1{display:block;top:64px}.word{display:flex;width:max-content}.word+.word{margin-top:.02em}

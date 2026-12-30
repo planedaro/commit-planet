@@ -70,6 +70,8 @@ export interface Frame {
   size: number;
   /** the free place between the title and the words on a tall window, as shares of the height: its middle and its height */
   home?: { y: number; size: number };
+  /** on a wide window: the free width between the words left and right, as a share of the height */
+  between?: number;
 }
 
 export interface PlanetView {
@@ -388,7 +390,9 @@ totalEmissiveRadiance += diffuseColor.rgb * gWater * (.75 + .3 * wave);`,
           x,
           up: free.y - 0.5 + 0.1 * free.size,
         };
-      if (i < STOPS.length - 1) return { ...s, far: home * s.near, x, up: y };
+      // measured: at the first stop the rings are 0.74 of the height wide; they stay clear of the words beside them
+      const tight = i === 0 && camera.aspect > 1 && inside.between ? Math.max(1, 0.74 / inside.between) : 1;
+      if (i < STOPS.length - 1) return { ...s, far: home * s.near * tight, x, up: y };
       // measured: the whole planet with its rings fills 0.85 of the height from 7.15 away
       return {
         ...s,

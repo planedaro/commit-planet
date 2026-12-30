@@ -541,6 +541,7 @@ function measure() {
     h = stage.clientHeight,
     top = card.firstElementChild!.clientHeight;
   const room = card.offsetHeight - top;
+  const [left, right] = hero;
   // the crown of the tree may reach a little into the title
   const from = big.offsetTop + big.offsetHeight * 0.94,
     free = Math.max(120, $('facts').offsetTop - from);
@@ -549,6 +550,7 @@ function measure() {
     y: (card.offsetTop + top + room / 2) / h,
     size: (Math.min(room, card.offsetWidth) * 0.86) / h,
     home: { y: (from + free / 2) / h, size: free / h },
+    between: Math.max(0.42, (2 * Math.min(w / 2 - left.offsetLeft - left.offsetWidth, right.offsetLeft - w / 2)) / h),
   };
   view?.frame(frame);
   scrolled();
